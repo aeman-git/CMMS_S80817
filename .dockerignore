@@ -1,0 +1,9 @@
+node_modules
+vendor
+.env
+database/*.sqlite
+docker-compose*
+Dockerfile
+.start
+.tmp
+*.log
