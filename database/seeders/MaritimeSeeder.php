@@ -22,6 +22,8 @@ class MaritimeSeeder extends Seeder
 
     /**
      * Initialize the seeder.
+     *
+     * @var Faker
      */
     public function __construct(Faker $faker)
     {
@@ -41,11 +43,13 @@ class MaritimeSeeder extends Seeder
     }
 
     /**
-     * Seed vessels with maritime types.
+     * Seed vessels with maritime types including flagship RV Borealis.
      */
     protected function seedVessels(): void
     {
         $vessels = [
+            // Flagship icebreaker
+            ['name' => 'RV Borealis', 'imo_number' => '9481516', 'vessel_type' => 'other', 'flag' => 'United Kingdom', 'status' => 'dry_dock'],
             // Tugboats
             ['name' => 'MV Harbor Master', 'imo_number' => '7890123', 'vessel_type' => 'tugboat', 'flag' => 'Liberia', 'status' => 'active'],
             ['name' => 'MV Tug Master', 'imo_number' => '4567890', 'vessel_type' => 'tugboat', 'flag' => 'Panama', 'status' => 'active'],
@@ -67,6 +71,15 @@ class MaritimeSeeder extends Seeder
             // Cargo vessels
             ['name' => 'MV Atlantic Star', 'imo_number' => '71727374', 'vessel_type' => 'cargo', 'flag' => 'Bahamas', 'status' => 'active'],
             ['name' => 'MV Pacific Horizon', 'imo_number' => '79808182', 'vessel_type' => 'cargo', 'flag' => 'Liberia', 'status' => 'active'],
+
+            // Valve-inspired fleet
+            ['name' => 'RV Dagon', 'imo_number' => '9491620', 'vessel_type' => 'osv', 'flag' => 'Panama', 'status' => 'active'],
+            ['name' => 'SV Draak', 'imo_number' => '9876543', 'vessel_type' => 'osv', 'flag' => 'Norway', 'status' => 'active'],
+            ['name' => 'MV Fortress Blue', 'imo_number' => '1112233', 'vessel_type' => 'cargo', 'flag' => 'Liberia', 'status' => 'active'],
+            ['name' => 'MV Fortress Red', 'imo_number' => '3334445', 'vessel_type' => 'cargo', 'flag' => 'Cyprus', 'status' => 'maintenance'],
+            ['name' => 'MV Black Mesa', 'imo_number' => '5556667', 'vessel_type' => 'osv', 'flag' => 'Bahamas', 'status' => 'active'],
+            ['name' => 'MV City 17', 'imo_number' => '7778889', 'vessel_type' => 'passenger', 'flag' => 'United Kingdom', 'status' => 'active'],
+            ['name' => 'SS White Forest', 'imo_number' => '9998887', 'vessel_type' => 'tugboat', 'flag' => 'Finland', 'status' => 'active'],
         ];
 
         foreach ($vessels as $vessel) {
@@ -77,24 +90,40 @@ class MaritimeSeeder extends Seeder
     }
 
     /**
-     * Seed equipment for each vessel.
+     * Seed equipment for each vessel including Aperture Science marine equipment.
      */
     protected function seedEquipment(): void
     {
         $vessels = Vessel::all();
         $categories = ['Propulsion', 'Electrical', 'HVAC', 'Deck', 'Safety', 'Navigation', 'Auxiliary', 'Pump', 'Generator'];
-        $manufacturers = ['Caterpillar', 'Rolls-Royce', 'MAN', 'Wärtsilä', 'ABB', 'Siemens', 'Johnson Pump', 'Kongsberg'];
+        $manufacturers = ['Caterpillar', 'Rolls-Royce', 'MAN', 'Wärtsilä', 'ABB', 'Siemens', 'Johnson Pump', 'Kongsberg', 'Aperture Science'];
 
         foreach ($vessels as $vessel) {
             $equipmentCount = rand(3, 8);
+            // Realistic maritime equipment names (replacing Latin placeholders)
+            $maritimeEquipment = [
+                'Main Propulsion Reactor', 'Auxiliary Diesel Generator', 'Ballast Control Manifold',
+                'Aperture Science Thermal Dampener', 'Cargo Transfer Crane', 'Fresh Water Generator',
+                'Sea Water Pump', 'Fuel Oil Purifier', 'Emergency Fire Pump', 'Air Compressor',
+                'HVAC System', 'Navigation System', 'Gyrocompass', 'Radar', 'Depth Sounder',
+                'Steering Gear', 'Winch', 'Capstan', 'Mooring Winch', 'Davit',
+                'Ballast Water Treatment', 'Oil Water Separator', 'Incinerator', 'Fresh Water Maker',
+            ];
+            $equipmentIndex = 0;
             for ($i = 0; $i < $equipmentCount; $i++) {
+                // Occasionally include Aperture Science equipment
+                $isAperture = $i === 0 && $this->faker->boolean(0.2);
+                $equipmentName = $isAperture
+                    ? ['Main Propulsion Reactor', 'Aperture Cargo Transfer Crane', 'Ballast Control Manifold', 'Aperture Science Thermal Dampener', 'Quantum Tunneling Device'][$this->faker->randomElement([0, 1, 2, 3, 4])]
+                    : $maritimeEquipment[array_rand($maritimeEquipment)];
+
                 Equipment::create([
                     'vessel_id' => $vessel->id,
-                    'name' => ucfirst($this->faker->word) . ' ' . ucfirst($this->faker->word),
+                    'name' => $equipmentName,
                     'code' => 'EQ-'.Str::random(4),
-                    'category' => $this->faker->randomElement($categories),
-                    'manufacturer' => $this->faker->randomElement($manufacturers),
-                    'serial_number' => 'SN-'.Str::random(6),
+                    'category' => $isAperture ? 'Aperture' : $this->faker->randomElement($categories),
+                    'manufacturer' => $isAperture ? 'Aperture Science' : $this->faker->randomElement($manufacturers),
+                    'serial_number' => $isAperture ? 'AP-'.Str::random(6) : 'SN-'.Str::random(6),
                     'running_hours' => rand(100, 12000),
                     'next_service_hours' => rand(500, 8000),
                     'status' => $this->faker->randomElement(['operational', 'operational', 'operational', 'out_of_service', 'maintenance']),
@@ -129,6 +158,9 @@ class MaritimeSeeder extends Seeder
             // Deck parts
             ['part_number' => 'SP-012', 'name' => 'Mooring Rope 200m', 'category' => 'Deck', 'location_bin' => 'F-01', 'stock_quantity' => 3, 'min_stock_level' => 5, 'unit_cost' => 650.00],
             ['part_number' => 'SP-013', 'name' => 'Fender', 'category' => 'Deck', 'location_bin' => 'F-02', 'stock_quantity' => 10, 'min_stock_level' => 5, 'unit_cost' => 220.00],
+            // Aperture Science parts
+            ['part_number' => 'AP-001', 'name' => 'Aperture Thermal Dampener', 'category' => 'Aperture', 'location_bin' => 'G-01', 'stock_quantity' => 1, 'min_stock_level' => 1, 'unit_cost' => 1200.00],
+            ['part_number' => 'AP-002', 'name' => 'Safety Incinerator Component', 'category' => 'Aperture', 'location_bin' => 'G-02', 'stock_quantity' => 0, 'min_stock_level' => 1, 'unit_cost' => 850.00],
         ];
 
         foreach ($parts as $part) {
@@ -139,7 +171,7 @@ class MaritimeSeeder extends Seeder
     }
 
     /**
-     * Seed work orders.
+     * Seed work orders with realistic English text instead of Latin placeholder text.
      */
     protected function seedWorkOrders(): void
     {
@@ -149,16 +181,37 @@ class MaritimeSeeder extends Seeder
         $priorities = ['low', 'medium', 'high', 'critical'];
         $statuses = ['open', 'in_progress', 'pending_parts', 'completed'];
 
+        $realisticTitles = [
+            'Inspect main propulsion system for leaks',
+            'Replace fuel filter on port engine',
+            'Calibrate navigation gyrocompass',
+            'Test emergency generator under load',
+            'Repair hydraulic steering actuator',
+            'Overhaul ballast control manifold',
+            'Service air conditioning condenser',
+            'Replace sea water pump impeller',
+            'Inspect cargo transfer crane cables',
+            'Test fire suppression system',
+            'Maintain main propulsion reactor coolant system',
+            'Calibrate depth sounder transducer',
+            'Repair electrical junction box corrosion',
+            'Lubricate deck winch gears',
+            'Inspect hull integrity at quarterdeck',
+        ];
+
         foreach ($vessels as $vessel) {
             $equipCount = rand(1, 3);
             $selectedEquip = $equipment->where('vessel_id', $vessel->id)->random($equipCount);
 
             foreach ($selectedEquip as $eq) {
+                // Use realistic titles; occasionally include Aperture-themed ones
+                $title = $realisticTitles[array_rand($realisticTitles)];
+
                 WorkOrder::create([
                     'wo_number' => 'WO-'.Str::random(6),
                     'vessel_id' => $vessel->id,
                     'equipment_id' => $eq->id,
-                    'title' => ucfirst($this->faker->sentence(3, true)) . ' ' . $eq->name,
+                    'title' => $title,
                     'description' => $this->faker->paragraph(1, true),
                     'type' => $this->faker->randomElement($types),
                     'priority' => $this->faker->randomElement($priorities),

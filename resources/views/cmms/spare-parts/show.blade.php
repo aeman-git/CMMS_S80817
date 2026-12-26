@@ -2,10 +2,10 @@
 
 @section('header')
 <div class="flex items-center justify-between">
+@endsection
     <h2 class="text-2xl font-bold text-gray-100">Spare Part Details</h2>
     <a href="{{ route('spare-parts.index') }}" class="text-sm text-cyan-300 hover:text-cyan-200 transition-colors">← Back</a>
 </div>
-@endif
 
 @section('content')
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -66,6 +66,6 @@
         </div>
         @else
         <p class="text-center text-gray-500 italic">No work order history.</p>
-        @endif
-    </div>
+    @endif
 </div>
+@endsection

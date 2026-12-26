@@ -2,6 +2,23 @@
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
+    <!-- Top Branding Bar -->
+    <div class="border-b border-[#CBD5E1] bg-[#0F172A] height-14">
+        <div class="max-w-7xl mx-auto px-6 flex items-center justify-between height-full">
+            <a href="{{ route('dashboard') }}" class="flex items-center gap-2">
+                <svg class="text-[00A8E8] opacity-80" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 1C5.94 1 1 5.94 1 12s4.94 11 11 11 11-4.94 11-11S18.06 1 12 1zm0 2C7.01 2 2 7.01 2 12s5.01 10 11 10-5.99-10-11-10S2 9.01 2 12zM4.98 17L7 20.02L15 6.95L17 8.96L13.99 15.97L4.98 17zM15 13L13.99 15.97L7 20.02L5 16.96L3.01 12L5 7.04L7 3.98L13.99 9.95L15 13z"/>
+                </svg>
+                <span class="text-xl font-bold text-[#F8FAFC]">APERTURE LABORATORIES</span>
+            </a>
+            <div class="text-right">
+                <span class="text-xs text-slate-400/60">
+                    MARITIME ASSET & MAINTENANCE DIVISION
+                </span>
+            </div>
+        </div>
+    </div>
+
     <form method="POST" action="{{ route('login') }}">
         @csrf
 

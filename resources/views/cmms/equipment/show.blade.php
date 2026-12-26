@@ -2,10 +2,10 @@
 
 @section('header')
 <div class="flex items-center justify-between">
+@endsection
     <h2 class="text-2xl font-bold text-gray-100">Equipment Details</h2>
     <a href="{{ route('equipment.index') }}" class="text-sm text-cyan-300 hover:text-cyan-200 transition-colors">← Back</a>
 </div>
-@endif
 
 @section('content')
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">

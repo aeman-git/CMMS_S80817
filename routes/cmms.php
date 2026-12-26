@@ -24,6 +24,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Spare Parts Inventory
     Route::resource('spare-parts', SparePartController::class);
+    Route::post('/spare-parts/{sparePart}/restock', [SparePartController::class, 'restock'])->name('spare-parts.restock');
 });
 
 // Login routes

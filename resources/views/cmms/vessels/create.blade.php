@@ -2,9 +2,9 @@
 
 @section('header')
 <div class="flex items-center justify-between">
+@endsection
     <h2 class="text-2xl font-bold text-gray-100">Add New Vessel</h2>
 </div>
-@endif
 
 @section('content')
 <div class="bg-gray-800/50 backdrop-blur-xl border border-gray-700/30 rounded-2xl p-6 max-w-2xl">
@@ -55,3 +55,4 @@
         </button>
     </form>
 </div>
+@endsection

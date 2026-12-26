@@ -2,12 +2,12 @@
 
 @section('header')
 <div class="flex items-center justify-between">
+@endsection
     <h2 class="text-2xl font-bold text-gray-100">Vessels & Fleet</h2>
     <a href="{{ route('vessels.create') }}" class="bg-cyan-600 hover:bg-cyan-400 text-white font-medium px-4 py-2 rounded-lg transition-colors">
         <i class="ti-plus mr-2 align-middle"></i> Add Vessel
     </a>
 </div>
-@endif
 
 @section('content')
 <div class="overflow-x-auto">

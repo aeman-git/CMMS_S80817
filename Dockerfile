@@ -1,48 +1,54 @@
-FROM php:8.4-apache
+# Production Dockerfile for CMMS on Render
+# PHP 8.4 + SQLite + Composer + Node
 
-# Enable Apache mod_rewrite
-RUN a2enmod rewrite
+FROM php:8.4-fpm-bookworm
+
+# Arguments
+ARG WWWGROUP=1000
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y \
     git \
     curl \
+    ca-certificates \
     libpng-dev \
     libjpeg-dev \
-    libfreetype6-dev \
+    libxml2-dev \
     libzip-dev \
     libonig-dev \
-    libxml2-dev \
+    libpq-dev \
+    bash \
     zip \
     unzip \
-    nodejs \
     npm \
-    sqlite3 \
-    && rm -rf /var/lib/apt/lists/*
+    2>&1 | tail -20
 
-# Install PHP extensions
-RUN docker-php-ext-install -j$(nproc) pdo pdo_mysql mbstring exif pcntl bcmath zip gd
+# Clear apt caches
+RUN rm -rf /var/lib/apt/lists/*
+
+# Get latest Composer
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
 # Set working directory
 WORKDIR /var/www
 
-# Install Composer
-COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+# Add permissions
+RUN chown -R www-data:www-data /var/www/storage /var/www/bootstrap/cache
 
 # Copy application source code
 COPY . /var/www
 
-# Install PHP dependencies
-RUN composer install --no-interaction --optimize-autoloader --no-dev
+# Install PHP extensions
+RUN docker-php-ext-install pdo pdo_sqlite mbstring exif pcntl bcmath xml
 
 # Install Node.js dependencies and build assets
 RUN npm ci && npm run build
 
-# Set permissions
-RUN chown -R www-data:www-data /var/www/storage /var/www/bootstrap/cache
+# Expose port
+EXPOSE 9000
 
-# Expose port 80
-EXPOSE 80
+# Run as non-root user
+USER www-data
 
-# Start Apache
-CMD ["apache2-foreground"]
+# Start PHP-FPM
+CMD ["php-fpm"]

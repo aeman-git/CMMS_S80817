@@ -1,24 +1,32 @@
 #!/bin/bash
 set -e
 
-# Ensure database file exists
-if [ ! -f /var/www/database/database.sqlite ]; then
-    touch /var/www/database/database.sqlite
+# Change to app directory
+cd /var/www
+
+# Create SQLite database if it doesn't exist
+if [ ! -f database/database.sqlite ]; then
+    echo "Creating database/database.sqlite..."
+    touch database/database.sqlite
 fi
 
-# Run migrations force
-php artisan migrate:force
+# Run migrations
+echo "Running migrations..."
+php artisan migrate --force
 
-# Seed only if users table has 0 rows
-USERS_COUNT=$(php artisan tinker --execute='echo App\Models\User::count();' 2>/dev/null | tail -1)
-if [ "$USERS_COUNT" = "0" ]; then
+# Run seeders only if no users exist
+if [ "$(php artisan tinker --expression='App\Models\User::count()' 2>/dev/null || echo 0)" -eq 0 ]; then
+    echo "Running database seeders..."
     php artisan db:seed --force
 fi
 
 # Cache configuration and routes
+echo "Caching config..."
 php artisan config:cache
-php artisan route:cache
-php artisan view:cache
 
-# Serve the app on 0.0.0.0:${PORT:-8080}
-exec apache2-foreground
+echo "Caching routes..."
+php artisan route:cache
+
+# Start PHP-FPM on 0.0.0.0:${PORT:-8080}
+echo "Starting PHP-FPM on 0.0.0.0:${PORT:-8080}..."
+exec php-fpm -R www-data -F --listen 0.0.0.0:${PORT:-8080}
